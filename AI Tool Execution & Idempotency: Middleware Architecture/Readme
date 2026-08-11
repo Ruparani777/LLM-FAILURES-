@@ -1,3 +1,15 @@
 When integrating Large Language Models (LLMs) with external execution environments, tool calls that trigger side effects (such as payment processing, email delivery, or database mutations) must be resilient to network failures, timeouts, and retry loops.
 
 This document outlines the architecture for implementing an Idempotent Middleware Layer positioned between an LLM agent and external APIs (e.g., Stripe, SendGrid, database drivers).
+
+
+
+
+─────────┐                     ┌───────────────────────────┐                     ┌──────────────┐
+│           │  1. Tool Call Intent│  Middleware Interceptor   │  2. Forward Request │              │
+│ LLM Agent │ ──────────────────> │  (Python Layer)           │ ──────────────────> │ External API │
+│           │                     │                           │  + Idempotency-Key  │ (e.g. Stripe)│
+│           │  4. Cached Receipt  │  • Generate Hash Key      │                     │              │
+│           │ <────────────────── │  • Manage Retry State     │  3. First Receipt   │              │
+└───────────┘                     └───────────────────────────┘ <─────────────────── └──────────────┘
+How It Works
